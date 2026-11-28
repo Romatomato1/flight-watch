@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+data/cache/
+data/report*.html
+data/history-demo.db
+data/errors.log
+site/
