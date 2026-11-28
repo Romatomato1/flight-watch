@@ -11,7 +11,12 @@ Watches for cheap flights out of Seattle (or any airport) to anywhere, and pings
   - no repeat alerts unless the fare is ≥5% cheaper or `realert_days` have passed
 - **History:** SQLite at `~/.flightwatch/history.db`. Report: `~/.flightwatch/report.html`.
 
-## Setup
+## Daily dashboard
+**https://romatomato1.github.io/flight-watch/** is rebuilt every morning (14:00 UTC) by `.github/workflows/daily.yml`.
+The workflow runs the checker with `FLIGHTWATCH_HOME=data`, commits `data/history.db` so price trends build up, and deploys the report to Pages.
+The site's settings live in `data/config.json`. Secrets: `TRAVELPAYOUTS_TOKEN` (required for real fares; without it the site shows labeled demo data), `NTFY_TOPIC` (optional).
+
+## Local setup
 1. Sign up free at travelpayouts.com → Profile → API token.
 2. `python -m flightwatch set-token <TOKEN>`
 3. `python -m flightwatch check --open`
