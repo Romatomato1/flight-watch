@@ -2,7 +2,7 @@
   "token": "",
   "origin": "SEA",
   "currency": "usd",
-  "months_ahead": 6,
+  "months_ahead": 12,
   "trip": "round_trip",
   "min_trip_days": 2,
   "max_trip_days": 16,

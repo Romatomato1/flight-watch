@@ -13,7 +13,7 @@ DEFAULTS: dict = {
     "token": "",                  # Travelpayouts API token (free: travelpayouts.com -> Profile -> API token)
     "origin": "SEA",
     "currency": "usd",
-    "months_ahead": 6,            # how many calendar months of departures to scan
+    "months_ahead": 12,            # how many calendar months of departures to scan
     "trip": "round_trip",         # "round_trip" or "one_way"
     "min_trip_days": 2,           # round trips only
     "max_trip_days": 16,
