@@ -30,6 +30,7 @@ def write(cfg: dict, fares: list[dict], deals: list[dict], demo: bool = False) -
         "trip": ("Round trip" if cfg["trip"] == "round_trip" else "One way")
                 + (f", {cfg['min_trip_days']}–{cfg['max_trip_days']} days" if cfg["trip"] == "round_trip" else ""),
         "stops": "Nonstop only" if cfg["max_stops"] == 0 else f"Up to {cfg['max_stops']} stop each way",
+        "rt": cfg["trip"] == "round_trip",
         "months": cfg["months_ahead"],
         "limits": {"domestic": cfg["max_price_domestic"], "intl": cfg["max_price_international"]},
     }
@@ -86,6 +87,7 @@ section{display:grid;gap:12px}
 .code{font:700 22px/1 var(--mono);letter-spacing:.04em}
 .city{font-size:14px;color:var(--muted);margin-top:4px}
 .price{font:700 26px/1 var(--mono);color:var(--accent);text-align:right}
+.per{font-size:11px;color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.06em}
 .delta{font:500 12px/1.4 var(--mono);text-align:right}
 .delta.down{color:var(--good)} .delta.up{color:var(--bad)} .delta.flat{color:var(--muted)}
 .when{font-size:13px;color:var(--muted)}
@@ -180,7 +182,7 @@ $("#demo").hidden = !M.demo;
 const best = R[0], bestIntl = R.find(intl), deals = R.filter(f => f.deal), drops = R.filter(f => f.prev != null && f.price < f.prev);
 const stat = (k, v, s) => `<div class="stat"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(s)}</span></div>`;
 $("#strip").innerHTML = [
-  best ? stat("Cheapest anywhere", usd(best.price), `${best.city} · ${fmtD(best.depart)}`) : stat("Cheapest anywhere", "–", "No fares found"),
+  best ? stat(M.rt ? "Cheapest round trip" : "Cheapest one way", usd(best.price), `${best.city} · ${fmtD(best.depart)}`) : stat("Cheapest anywhere", "–", "No fares found"),
   bestIntl ? stat("Cheapest international", usd(bestIntl.price), `${bestIntl.city}, ${bestIntl.country}`) : stat("Cheapest international", "–", ""),
   stat("Deals today", deals.length, `US ≤ ${usd(M.limits.domestic)} · Intl ≤ ${usd(M.limits.intl)}`),
   stat("Cheaper than last check", drops.length, `of ${R.length} destinations`),
@@ -191,7 +193,7 @@ $("#dealnote").textContent = deals.length ? "Matches your price rules" : "";
 $("#deals").innerHTML = deals.length ? deals.map(f => { const d = delta(f); return `
   <article class="card">
     <div class="top"><div><div class="code">${esc(f.dest)}</div><div class="city">${esc(f.city)}${f.country && intl(f) ? ", " + esc(f.country) : ""}</div></div>
-      <div><div class="price">${usd(f.price)}</div><div class="delta ${d.cls}">${esc(d.txt)}</div></div></div>
+      <div><div class="price">${usd(f.price)}</div><div class="per">${M.rt ? "round trip" : "one way"}</div><div class="delta ${d.cls}">${esc(d.txt)}</div></div></div>
     ${spark(f.trend)}
     <div class="when">${esc(dates(f))} · ${esc(stops(f.stops))}${f.airline ? " · " + esc(f.airline) : ""}</div>
     <div class="chips">${f.reasons.map(r => `<span class="chip">${esc(r)}</span>`).join("")}</div>
@@ -208,7 +210,7 @@ $("#watch").innerHTML = W.length ? W.map(w => {
 }).join("") : `<div class="empty">No watchlist yet. Add one with <span class="mono">python -m flightwatch watch add HNL 300</span>.</div>`;
 
 // table
-const cols = [["city","Destination"],["price","Price",1],["chg","Change",1],["low30","30-day low",1],["depart","Dates"],["stops","Stops"],["airline","Airline"],[null,"Book"]];
+const cols = [["city","Destination"],["price", M.rt ? "Round trip" : "One way", 1],["chg","Change",1],["low30","30-day low",1],["depart","Dates"],["stops","Stops"],["airline","Airline"],[null,"Book"]];
 let sk = "price", sd = 1;
 const months = [...new Set(R.map(f => f.depart.slice(0,7)))].sort();
 $("#mon").innerHTML += months.map(m => `<option value="${m}">${new Date(m + "-15").toLocaleDateString("en-US",{month:"long",year:"numeric"})}</option>`).join("");
